@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageId>eXoCooLd.Waveshare.EPaperDisplay</PackageId>
 		<Authors>André Wehrli, Greg Cannon</Authors>
@@ -14,7 +14,7 @@
 		<RepositoryUrl>https://github.com/eXoCooLd/Waveshare.EPaperDisplay</RepositoryUrl>
 		<RepositoryType>GitHub</RepositoryType>
 		<PackageTags>epaper e-paperdisplay waveshare-eink</PackageTags>
-		<LangVersion>14</LangVersion>
+		<LangVersion>latest</LangVersion>
 		<PackageReleaseNotes>
 			Currently only supported Models:
 			- Waveshare 7.5inch e-Paper (B)
@@ -34,10 +34,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="System.Device.Gpio" Version="4.2.0" />
-		<PackageReference Include="System.Drawing.Common" Version="10.0.14" />
-		<PackageReference Include="SkiaSharp" Version="4.154.0" />
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.154.0" />
+		<PackageReference Include="System.Device.Gpio" Version="4.3.0" />
+		<PackageReference Include="SkiaSharp" Version="4.159.0" />
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
 	</ItemGroup>
 
 </Project>

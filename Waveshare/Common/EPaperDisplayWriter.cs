@@ -33,8 +33,11 @@ internal class EPaperDisplayWriter : IEPaperDisplayWriter
     /// <summary> Threshold for a buffer flush </summary>
     private static readonly int StreamThreshold = 4096;
 
+    /// <summary> Cached device byte value used to build m_WhiteLine </summary>
+    private byte m_CachedWhiteColor;
+
     /// <summary> White line on the device </summary>
-    private readonly byte[] m_WhiteLine;
+    private byte[] m_WhiteLine;
 
     /// <summary> Layer 1 Buffer for the pixels on the device </summary>
     private MemoryStream? m_MemoryStream;
@@ -82,7 +85,8 @@ internal class EPaperDisplayWriter : IEPaperDisplayWriter
         BitShift = (byte)(8 / PixelPerByte);
         PixelThreshold = PixelPerByte - 1;
         WhiteIndex = display.GetColorIndex(ByteColors.White);
-        m_WhiteLine = display.GetColoredLineOnDevice(ByteColors.White);
+        m_CachedWhiteColor = display.DeviceByteColors[WhiteIndex];
+        m_WhiteLine = BuildSolidLine(m_CachedWhiteColor);
         m_MemoryStream = new();
     }
 
@@ -154,7 +158,37 @@ internal class EPaperDisplayWriter : IEPaperDisplayWriter
 
         if (m_MemoryStream == null)
             throw new InvalidOperationException("MemoryStream is not initialized. Was this disposed of already?");
+
+        byte currentWhiteColor = Display.DeviceByteColors[WhiteIndex];
+        if (currentWhiteColor != m_CachedWhiteColor)
+        {
+            m_CachedWhiteColor = currentWhiteColor;
+            m_WhiteLine = BuildSolidLine(currentWhiteColor);
+        }
+
         m_MemoryStream.Write(m_WhiteLine, 0, m_WhiteLine.Length);
+    }
+
+    /// <summary> Build a full scanline filled with the packed device pixel value </summary>
+    private byte[] BuildSolidLine(byte pixelValue)
+    {
+        byte packed = 0;
+        if (PixelPerByte == 1)
+        {
+            packed = pixelValue;
+        }
+        else
+        {
+            for (int i = 0; i < PixelPerByte; i++)
+            {
+                packed <<= BitShift;
+                packed |= pixelValue;
+            }
+        }
+
+        byte[] line = new byte[Display.Width / PixelPerByte];
+        Array.Fill(line, packed);
+        return line;
     }
 
     /// <summary> Write a Blank Pixel </summary>

@@ -34,16 +34,7 @@ public static class EPaperDisplay
 {
     #region Public Methods
 
-    /// <summary> Create an instance of an E-Paper Display for System.Drawing.Bitmap </summary>
-    /// <param name="displayType"></param>
-    /// <returns></returns>
-    public static IEPaperDisplayBitmap? CreateBitmap(EPaperDisplayType displayType)
-    {
-        IEPaperDisplayInternal? ePaperDisplay = EPaperDisplayRaw.CreateEPaperDisplay(displayType);
-        return ePaperDisplay != null ? new BitmapLoader(ePaperDisplay) : null;
-    }
-
-    /// <summary> Create an instance of an E-Paper Display for System.Drawing.Bitmap </summary>
+    /// <summary> Create an instance of an E-Paper Display for SkiaSharp.SKBitmap </summary>
     /// <param name="displayType"></param>
     /// <returns></returns>
     public static IEPaperDisplaySKBitmap? CreateSKBitmap(EPaperDisplayType displayType)

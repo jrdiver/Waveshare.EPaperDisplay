@@ -124,8 +124,7 @@ public class Epd5in65fTests
 
         List<byte> validBuffer =
         [
-            (byte) Epd5in65fCommands.PowerOn,
-            (byte) Epd5in65fCommands.GetStatus
+            (byte) Epd5in65fCommands.PowerOn
         ];
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -143,8 +142,7 @@ public class Epd5in65fTests
 
         List<byte> validBuffer =
         [
-            (byte) Epd5in65fCommands.PowerOff,
-            (byte) Epd5in65fCommands.GetStatus
+            (byte) Epd5in65fCommands.PowerOff
         ];
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -162,7 +160,6 @@ public class Epd5in65fTests
         List<byte> validBuffer =
         [
             (byte) Epd5in65fCommands.PowerOff,
-            (byte) Epd5in65fCommands.GetStatus,
             (byte) Epd5in65fCommands.DeepSleep,
             0xA5
         ];
@@ -192,9 +189,8 @@ public class Epd5in65fTests
 
         validBuffer.Add((byte)Epd5in65fCommands.DataStop);
         validBuffer.Add((byte)Epd5in65fCommands.PowerOn);
-        validBuffer.Add((byte)Epd5in65fCommands.GetStatus);
         validBuffer.Add((byte)Epd5in65fCommands.DisplayRefresh);
-        validBuffer.Add((byte)Epd5in65fCommands.GetStatus);
+        validBuffer.Add((byte)Epd5in65fCommands.PowerOff);
 
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -222,9 +218,8 @@ public class Epd5in65fTests
 
         validBuffer.Add((byte)Epd5in65fCommands.DataStop);
         validBuffer.Add((byte)Epd5in65fCommands.PowerOn);
-        validBuffer.Add((byte)Epd5in65fCommands.GetStatus);
         validBuffer.Add((byte)Epd5in65fCommands.DisplayRefresh);
-        validBuffer.Add((byte)Epd5in65fCommands.GetStatus);
+        validBuffer.Add((byte)Epd5in65fCommands.PowerOff);
 
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -244,9 +239,8 @@ public class Epd5in65fTests
         validBuffer.AddRange(BitmapToData(image, result.Width, result.Height));
         validBuffer.Add((byte)Epd5in65fCommands.DataStop);
         validBuffer.Add((byte)Epd5in65fCommands.PowerOn);
-        validBuffer.Add((byte)Epd5in65fCommands.GetStatus);
         validBuffer.Add((byte)Epd5in65fCommands.DisplayRefresh);
-        validBuffer.Add((byte)Epd5in65fCommands.GetStatus);
+        validBuffer.Add((byte)Epd5in65fCommands.PowerOff);
 
         m_DataBuffer.Clear();
 
@@ -272,9 +266,8 @@ public class Epd5in65fTests
         validBuffer.AddRange(BitmapToData(image, result.Width, result.Height));
         validBuffer.Add((byte)Epd5in65fCommands.DataStop);
         validBuffer.Add((byte)Epd5in65fCommands.PowerOn);
-        validBuffer.Add((byte)Epd5in65fCommands.GetStatus);
         validBuffer.Add((byte)Epd5in65fCommands.DisplayRefresh);
-        validBuffer.Add((byte)Epd5in65fCommands.GetStatus);
+        validBuffer.Add((byte)Epd5in65fCommands.PowerOff);
 
         m_DataBuffer.Clear();
 

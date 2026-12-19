@@ -124,8 +124,7 @@ public class Epd7In5_V2Tests
 
         List<byte> validBuffer =
         [
-            (byte) Epd7In5_V2Commands.PowerOn,
-            (byte) Epd7In5_V2Commands.GetStatus
+            (byte) Epd7In5_V2Commands.PowerOn
         ];
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -143,8 +142,7 @@ public class Epd7In5_V2Tests
 
         List<byte> validBuffer =
         [
-            (byte) Epd7In5_V2Commands.PowerOff,
-            (byte) Epd7In5_V2Commands.GetStatus
+            (byte) Epd7In5_V2Commands.PowerOff
         ];
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -162,7 +160,6 @@ public class Epd7In5_V2Tests
         List<byte> validBuffer =
         [
             (byte) Epd7In5_V2Commands.PowerOff,
-            (byte) Epd7In5_V2Commands.GetStatus,
             (byte) Epd7In5_V2Commands.DeepSleep,
             0xA5
         ];
@@ -185,7 +182,7 @@ public class Epd7In5_V2Tests
         const byte white = 0x00;
         byte eightWhitePixel = result.MergePixelDataInByte(white, white, white, white, white, white, white, white);
 
-        List<byte> validBuffer = [(byte)Epd7In5_V2Commands.DataStartTransmission1];
+        List<byte> validBuffer = [.. GetDeviceInitializeSequence(), (byte)Epd7In5_V2Commands.DataStartTransmission1];
 
         for (int i = 0; i < displayBytes; i++)
             validBuffer.Add(eightWhitePixel);
@@ -196,7 +193,7 @@ public class Epd7In5_V2Tests
             validBuffer.Add(eightWhitePixel);
 
         validBuffer.Add((byte)Epd7In5_V2Commands.DisplayRefresh);
-        validBuffer.Add((byte)Epd7In5_V2Commands.GetStatus);
+        validBuffer.Add((byte)Epd7In5_V2Commands.PowerOff);
 
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -218,13 +215,13 @@ public class Epd7In5_V2Tests
         const byte black = 0x01;
         byte eightBlackPixel = result.MergePixelDataInByte(black, black, black, black, black, black, black, black);
 
-        List<byte> validBuffer = [(byte)Epd7In5_V2Commands.DataStartTransmission2];
+        List<byte> validBuffer = [.. GetDeviceInitializeSequence(), (byte)Epd7In5_V2Commands.DataStartTransmission2];
 
         for (int i = 0; i < displayBytes; i++)
             validBuffer.Add(eightBlackPixel);
 
         validBuffer.Add((byte)Epd7In5_V2Commands.DisplayRefresh);
-        validBuffer.Add((byte)Epd7In5_V2Commands.GetStatus);
+        validBuffer.Add((byte)Epd7In5_V2Commands.PowerOff);
 
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -237,13 +234,21 @@ public class Epd7In5_V2Tests
 
         SKBitmap image = CommonTestData.CreateSampleBitmap(result.Width, result.Height);
 
-        List<byte> validBuffer = [(byte)Epd7In5_V2Commands.DataStartTransmission2];
+        byte[] normalData = SendBitmapToDevice(image, result.Width, result.Height);
+        byte[] invertedData = normalData.Select(b => (byte)~b).ToArray();
 
-        m_DataBuffer.Clear();
-
-        validBuffer.AddRange(SendBitmapToDevice(image, result.Width, result.Height));
-        validBuffer.Add((byte)Epd7In5_V2Commands.DisplayRefresh);
-        validBuffer.Add((byte)Epd7In5_V2Commands.GetStatus);
+        List<byte> validBuffer =
+        [
+            .. GetDeviceInitializeSequence(),
+            (byte)Epd7In5_V2Commands.DataStartTransmission1,
+            .. invertedData,
+            (byte)Epd7In5_V2Commands.DataStartTransmission2,
+            .. normalData,
+            (byte)Epd7In5_V2Commands.DisplayRefresh,
+            (byte)Epd7In5_V2Commands.DataStartTransmission1,
+            .. invertedData,
+            (byte)Epd7In5_V2Commands.PowerOff
+        ];
 
         m_DataBuffer.Clear();
 
@@ -262,13 +267,21 @@ public class Epd7In5_V2Tests
 
         SKBitmap image = CommonTestData.CreateSampleBitmap(result.Width / 2, result.Height / 2);
 
-        List<byte> validBuffer = [(byte)Epd7In5_V2Commands.DataStartTransmission2];
+        byte[] normalData = SendBitmapToDevice(image, result.Width, result.Height);
+        byte[] invertedData = normalData.Select(b => (byte)~b).ToArray();
 
-        m_DataBuffer.Clear();
-
-        validBuffer.AddRange(SendBitmapToDevice(image, result.Width, result.Height));
-        validBuffer.Add((byte)Epd7In5_V2Commands.DisplayRefresh);
-        validBuffer.Add((byte)Epd7In5_V2Commands.GetStatus);
+        List<byte> validBuffer =
+        [
+            .. GetDeviceInitializeSequence(),
+            (byte)Epd7In5_V2Commands.DataStartTransmission1,
+            .. invertedData,
+            (byte)Epd7In5_V2Commands.DataStartTransmission2,
+            .. normalData,
+            (byte)Epd7In5_V2Commands.DisplayRefresh,
+            (byte)Epd7In5_V2Commands.DataStartTransmission1,
+            .. invertedData,
+            (byte)Epd7In5_V2Commands.PowerOff
+        ];
 
         m_DataBuffer.Clear();
 
@@ -289,38 +302,39 @@ public class Epd7In5_V2Tests
 
         result.WakeUp();
 
-        List<byte> validBuffer =
-        [
-            (byte) Epd7In5_V2Commands.BoosterSoftStart,
-            0x17,
-            0x17,
-            0x27,
-            0x17,
-            (byte) Epd7In5_V2Commands.PowerSetting,
-            0x07,
-            0x17,
-            0x3f,
-            0x3f,
-            (byte) Epd7In5_V2Commands.PowerOn,
-            (byte) Epd7In5_V2Commands.GetStatus,
-            (byte) Epd7In5_V2Commands.PanelSetting,
-            0x1F,
-            (byte) Epd7In5_V2Commands.TconResolution,
-            0x03,
-            0x20,
-            0x01,
-            0xe0,
-            (byte) Epd7In5_V2Commands.DualSpi,
-            0x00,
-            (byte) Epd7In5_V2Commands.VcomAndDataIntervalSetting,
-            0x10,
-            0x07,
-            (byte) Epd7In5_V2Commands.TconSetting,
-            0x22
-        ];
+        List<byte> validBuffer = [.. GetDeviceInitializeSequence()];
 
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
+
+    private static byte[] GetDeviceInitializeSequence() =>
+    [
+        (byte)Epd7In5_V2Commands.BoosterSoftStart,
+        0x27,
+        0x27,
+        0x2F,
+        0x17,
+        (byte)Epd7In5_V2Commands.PowerSetting,
+        0x07,
+        0x17,
+        0x3f,
+        0x3f,
+        (byte)Epd7In5_V2Commands.PowerOn,
+        (byte)Epd7In5_V2Commands.PanelSetting,
+        0x1F,
+        (byte)Epd7In5_V2Commands.TconResolution,
+        0x03,
+        0x20,
+        0x01,
+        0xe0,
+        (byte)Epd7In5_V2Commands.DualSpi,
+        0x00,
+        (byte)Epd7In5_V2Commands.VcomAndDataIntervalSetting,
+        0x10,
+        0x07,
+        (byte)Epd7In5_V2Commands.TconSetting,
+        0x22
+    ];
 
     [Test]
     public void TestMergePixelDataInByte()

@@ -90,8 +90,7 @@ public class Epd7In5b_V2Tests
 
         List<byte> validBuffer =
         [
-            (byte) Epd7In5b_V2Commands.PowerOn,
-            (byte) Epd7In5b_V2Commands.GetStatus
+            (byte) Epd7In5b_V2Commands.PowerOn
         ];
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -109,8 +108,7 @@ public class Epd7In5b_V2Tests
 
         List<byte> validBuffer =
         [
-            (byte) Epd7In5b_V2Commands.PowerOff,
-            (byte) Epd7In5b_V2Commands.GetStatus
+            (byte) Epd7In5b_V2Commands.PowerOff
         ];
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -128,7 +126,6 @@ public class Epd7In5b_V2Tests
         List<byte> validBuffer =
         [
             (byte) Epd7In5b_V2Commands.PowerOff,
-            (byte) Epd7In5b_V2Commands.GetStatus,
             (byte) Epd7In5b_V2Commands.DeepSleep,
             0xA5
         ];
@@ -163,8 +160,9 @@ public class Epd7In5b_V2Tests
         for (int i = 0; i < displayBytes; i++)
             validBuffer.Add(eightBlackPixel);
 
+        validBuffer.Add((byte)Epd7In5b_V2Commands.PowerOn);
         validBuffer.Add((byte)Epd7In5b_V2Commands.DisplayRefresh);
-        validBuffer.Add((byte)Epd7In5b_V2Commands.GetStatus);
+        validBuffer.Add((byte)Epd7In5b_V2Commands.PowerOff);
 
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -196,8 +194,9 @@ public class Epd7In5b_V2Tests
         for (int i = 0; i < displayBytes; i++)
             validBuffer.Add(eightBlackPixel);
 
+        validBuffer.Add((byte)Epd7In5b_V2Commands.PowerOn);
         validBuffer.Add((byte)Epd7In5b_V2Commands.DisplayRefresh);
-        validBuffer.Add((byte)Epd7In5b_V2Commands.GetStatus);
+        validBuffer.Add((byte)Epd7In5b_V2Commands.PowerOff);
 
         Assert.That(m_DataBuffer, Is.EqualTo(validBuffer), "Command Data Sequence is wrong");
     }
@@ -226,8 +225,9 @@ public class Epd7In5b_V2Tests
             validBuffer.AddRange(SendBitmapToDevice(imageRed, result.Width, result.Height, 0));
         }
 
+        validBuffer.Add((byte)Epd7In5b_V2Commands.PowerOn);
         validBuffer.Add((byte)Epd7In5b_V2Commands.DisplayRefresh);
-        validBuffer.Add((byte)Epd7In5b_V2Commands.GetStatus);
+        validBuffer.Add((byte)Epd7In5b_V2Commands.PowerOff);
 
         m_DataBuffer.Clear();
 
@@ -262,8 +262,9 @@ public class Epd7In5b_V2Tests
             validBuffer.AddRange(SendBitmapToDevice(imageRed, result.Width, result.Height, 0));
         }
 
+        validBuffer.Add((byte)Epd7In5b_V2Commands.PowerOn);
         validBuffer.Add((byte)Epd7In5b_V2Commands.DisplayRefresh);
-        validBuffer.Add((byte)Epd7In5b_V2Commands.GetStatus);
+        validBuffer.Add((byte)Epd7In5b_V2Commands.PowerOff);
 
         m_DataBuffer.Clear();
 
@@ -310,7 +311,6 @@ public class Epd7In5b_V2Tests
             0x3f,
             0x3f,
             (byte) Epd7In5b_V2Commands.PowerOn,
-            (byte) Epd7In5b_V2Commands.GetStatus,
             (byte) Epd7In5b_V2Commands.PanelSetting,
             0x0f,
             (byte) Epd7In5b_V2Commands.TconResolution,
